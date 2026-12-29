@@ -1,0 +1,51 @@
+import os
+import dotenv
+from openai import OpenAI
+
+from database import save_message, get_history
+
+
+dotenv.load_dotenv()
+
+api_key = os.getenv("GROQ_API_KEY")
+
+if not api_key:
+    raise ValueError("GROQ_API_KEY is missing from .env")
+
+llm = OpenAI(
+    api_key=api_key,
+    base_url="https://api.groq.com/openai/v1"
+)
+
+
+def bot(message):
+
+    # Retrieve previous conversation history
+    history = get_history()
+
+    # Convert database records to API message format
+    messages = [
+        {"role": role, "content": content}
+        for role, content in history
+    ]
+
+    # Add the current user message
+    messages.append({
+        "role": "user",
+        "content": message
+    })
+
+    # Send conversation history to Groq
+    response = llm.chat.completions.create(
+        model="openai/gpt-oss-120b",
+        messages=messages
+    )
+
+    # Extract the assistant's response
+    answer = response.choices[0].message.content
+
+    # Save both messages after a successful response
+    save_message("user", message)
+    save_message("assistant", answer)
+
+    return answer
