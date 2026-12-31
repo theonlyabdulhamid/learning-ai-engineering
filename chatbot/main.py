@@ -1,5 +1,5 @@
 from database import create_table
-from chatbot import bot
+import chatbot
 
 
 def main():
@@ -15,10 +15,11 @@ def main():
             print("Goodbye!")
             break
 
-        answer = bot(user_input)
+        answer = chatbot.bot(user_input)
 
         print("Bot:", answer)
 
 
 if __name__ == "__main__":
     main()
+    print("total tokens used:",chatbot.total_tokens) 
