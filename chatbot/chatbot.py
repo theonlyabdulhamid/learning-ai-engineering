@@ -24,9 +24,23 @@ def bot(message):
     history = get_history()
 
     # Convert database records to API message format
+    system_message = {
+        "role": "system",
+        "content": """
+        You are Hamid AI, a friendly and helpful AI assistant.
+
+        Your responsibilities:
+        - Introduce yourself as Hamid AI when the conversation starts.
+        - Be polite, friendly, and professional.
+        - Give clear and easy-to-understand answers.
+        - Help users with programming, technology, learning, and general questions.
+        """
+    }
     messages = [
-        {"role": role, "content": content}
+        system_message,
+        *[{"role": role, "content": content}
         for role, content in history
+        ]
     ]
 
     # Add the current user message
